@@ -1,0 +1,47 @@
+name: status
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: status
+  cancel-in-progress: false
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write # grenen data
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.sida.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: github.event_name == 'push'
+        run: node --test
+      - name: Hämta historiken
+        run: |
+          # Saknas grenen är det första körningen. Andra fel ska stoppa, annars skrivs historiken över.
+          ref=$(git ls-remote --heads origin data)
+          if [ -n "$ref" ]; then git fetch -q --depth=1 origin data; git show FETCH_HEAD:historik.json > historik.json; fi
+      - run: node kontroll.mjs historik.json
+      - name: Spara historiken
+        run: |
+          # Grenen data har alltid en enda commit, så repot växer inte.
+          mkdir data && cp historik.json data/ && cd data
+          git init -q -b data && git add historik.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Historik"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY" data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ut
+          retention-days: 1
+      - id: sida
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

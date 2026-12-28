@@ -1,0 +1,9 @@
+Typsnitt i Fyren
+
+Newsreader (500, 500 kursiv) – Production Type. SIL Open Font License 1.1.
+https://github.com/productiontype/Newsreader
+
+Figtree (variabel) – Erik Kennedy. SIL Open Font License 1.1.
+https://github.com/erikdkennedy/figtree
+
+Licenstext: https://openfontlicense.org/open-font-license-official-text/
