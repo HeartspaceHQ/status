@@ -1,7 +1,7 @@
 name: status
 on:
   schedule:
-    - cron: "3-59/10 * * * *"
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
